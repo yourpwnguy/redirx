@@ -79,10 +79,12 @@ func NormalizeURL(raw string) string {
 // a redirect to an IP literal instead of a domain, the type matters:
 //
 //   - InternalIP: RFC 1918/4193 ranges (10.x, 172.16-31.x, 192.168.x, fd00::/8)
-//     These are typically SSRF targets — the scanner found a way to make the
-//     server request an internal resource.
-//   - Loopback: 127.x.x.x, ::1, 0.0.0.0 — the payload made the server hit itself.
-//     Classic SSRF primitive.
+//     The redirect escaped to a private-range address. Worth flagging because
+//     it shows the param controls where the browser lands, though this is an
+//     open redirect, not SSRF (the browser makes the request, not the server).
+//   - Loopback: 127.x.x.x, ::1, 0.0.0.0 — the redirect points at the victim's
+//     own machine. Low severity, but confirms the param is reflected into the
+//     Location header.
 //   - ExternalIP: Any other IP literal. Still suspicious — the redirect escaped
 //     the domain entirely, just to an IP instead of a hostname.
 type IPRedirectType int
